@@ -1,0 +1,21 @@
+{{- if .Values.istio.enabled }}
+apiVersion: networking.istio.io/v1beta1
+kind: VirtualService
+metadata:
+  name: {{ .Values.istio.virtualService.name }}
+  labels:
+    {{- include "demo-app.labels" . | nindent 4 }}
+spec:
+  hosts:
+    {{- toYaml .Values.istio.virtualService.hosts | nindent 4 }}
+  gateways:
+    - {{ .Values.istio.gateway.name }}
+  http:
+    - route:
+        {{- range $version, $cfg := .Values.demoApp.versions }}
+        - destination:
+            host: {{ $.Values.demoApp.name }}
+            subset: {{ $version }}
+          weight: {{ $cfg.weight }}
+        {{- end }}
+{{- end }}

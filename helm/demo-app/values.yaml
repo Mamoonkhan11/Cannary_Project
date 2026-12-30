@@ -1,0 +1,46 @@
+# Values categorized by service/component
+
+demoApp:
+  name: demo-app
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 5000
+    portName: http
+  image:
+    repository: canary-demo
+    tag: "1.0"
+    pullPolicy: Never
+  versions:
+    v1:
+      replicas: 2
+      appVersion: v1-stable
+      weight: 80
+      # Optional per-version image override:
+      # image:
+      #   repository: canary-demo
+      #   tag: "1.0"
+      #   pullPolicy: IfNotPresent
+    v2:
+      replicas: 1
+      appVersion: v2-canary
+      weight: 20
+
+istio:
+  enabled: true
+  gateway:
+    name: demo-gateway
+    selector:
+      istio: ingressgateway
+    port:
+      number: 80
+      name: http
+      protocol: HTTP
+    hosts:
+      - "*"
+  destinationRule:
+    name: demo-app-dr
+  virtualService:
+    name: demo-app-vs
+    hosts:
+      - "*"

@@ -1,0 +1,31 @@
+{{- range $version, $cfg := .Values.demoApp.versions }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $.Values.demoApp.name }}-{{ $version }}
+  labels:
+    {{- include "demo-app.labels" $ | nindent 4 }}
+    version: {{ $version }}
+spec:
+  replicas: {{ $cfg.replicas }}
+  selector:
+    matchLabels:
+      app: {{ $.Values.demoApp.name }}
+      version: {{ $version }}
+  template:
+    metadata:
+      labels:
+        app: {{ $.Values.demoApp.name }}
+        version: {{ $version }}
+    spec:
+      containers:
+        - name: app
+          image: "{{ dig "image" "repository" $.Values.demoApp.image.repository $cfg }}:{{ dig "image" "tag" $.Values.demoApp.image.tag $cfg }}"
+          imagePullPolicy: {{ dig "image" "pullPolicy" $.Values.demoApp.image.pullPolicy $cfg }}
+          env:
+            - name: APP_VERSION
+              value: {{ $cfg.appVersion | quote }}
+          ports:
+            - containerPort: {{ $.Values.demoApp.service.targetPort }}
+{{- end }}

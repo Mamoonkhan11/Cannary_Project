@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Values.demoApp.name }}
+  labels:
+    {{- include "demo-app.labels" . | nindent 4 }}
+spec:
+  type: {{ .Values.demoApp.service.type }}
+  ports:
+    - name: {{ .Values.demoApp.service.portName }}
+      port: {{ .Values.demoApp.service.port }}
+      targetPort: {{ .Values.demoApp.service.targetPort }}
+  selector:
+    app: {{ .Values.demoApp.name }}

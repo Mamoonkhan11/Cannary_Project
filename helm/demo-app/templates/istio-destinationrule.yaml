@@ -1,0 +1,16 @@
+{{- if .Values.istio.enabled }}
+apiVersion: networking.istio.io/v1beta1
+kind: DestinationRule
+metadata:
+  name: {{ .Values.istio.destinationRule.name }}
+  labels:
+    {{- include "demo-app.labels" . | nindent 4 }}
+spec:
+  host: {{ .Values.demoApp.name }}
+  subsets:
+    {{- range $version, $_ := .Values.demoApp.versions }}
+    - name: {{ $version }}
+      labels:
+        version: {{ $version }}
+    {{- end }}
+{{- end }}
